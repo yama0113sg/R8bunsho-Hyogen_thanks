@@ -7,29 +7,29 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f5efe3;--paper:#fffdf8;--ink:#2a2521;--sub:#6e655c;--faint:#a39a8f;--line:#e3d9c8;--line2:#d3c7b3;--shu:#b3412c;--shu-soft:#f6e4dd;--ok:#4f6b4a;--ok-soft:#e6ede2;
-  --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif}
+:root{--bg:#f4f5f9;--paper:#fff;--ink:#15171f;--sub:#5b6070;--faint:#959bab;--line:#e5e7ee;--line2:#d5d9e3;--shu:#ff5a36;--shu-soft:#fff0eb;--ok:#141c4a;--ok-soft:#eef1ff;
+  --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7}
 button,input,textarea,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
-h1,h2,h3{font-family:var(--mincho);font-weight:700;letter-spacing:.04em;margin:0}
+h1,h2,h3{font-weight:900;margin:0}
 .top{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .top .in{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;gap:16px;align-items:center}
-.brand{font-family:var(--mincho);font-weight:700;font-size:18px;letter-spacing:.1em;display:flex;gap:10px;align-items:center}
-.brand i{width:20px;height:20px;border-radius:50%;background:var(--shu);display:inline-block}
+.brand{font-weight:900;font-size:17px;display:flex;gap:10px;align-items:center}
+.brand i{width:28px;height:28px;border-radius:8px;background:#141c4a;display:inline-block;box-shadow:inset 0 0 0 8px #141c4a,inset 0 0 0 14px #ff5a36}
 .tabs{display:flex;gap:4px;margin-left:24px}
 .tabs button{border:0;background:transparent;padding:6px 14px;border-radius:999px;cursor:pointer;color:var(--sub)}
-.tabs button.on{background:var(--ink);color:#fff}
+.tabs button.on{background:#141c4a;color:#fff}
 .sp{flex:1}
 .wrap{max-width:1200px;margin:0 auto;padding:24px}
 .btn{border:1px solid var(--line2);background:var(--paper);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:14px}
 .btn:hover{border-color:var(--sub)}
-.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.main{background:#141c4a;border-color:#141c4a;color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(20,24,50,.05);padding:20px 24px;margin-bottom:20px}
 .card h2{font-size:18px;margin-bottom:12px}
 .meta{font-size:13px;color:var(--sub)}
 table{border-collapse:collapse;width:100%}
@@ -37,7 +37,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 th{font-weight:600;color:var(--sub);font-size:13px;white-space:nowrap}
 td.c{cursor:pointer}
 td.c:hover{background:var(--bg)}
-.tag{display:inline-block;font-size:12px;padding:1px 10px;border-radius:999px;background:#efe8db;color:var(--sub);white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:1px 10px;border-radius:999px;background:var(--bg);color:var(--sub);white-space:nowrap}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}
 .tag.shu{background:var(--shu-soft);color:var(--shu)}
 .num{font-variant-numeric:tabular-nums}
