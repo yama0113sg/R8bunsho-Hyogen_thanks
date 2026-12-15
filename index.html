@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>お礼状をかく</title>
+<meta name="theme-color" content="#f5efe3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ── 色・文字・間隔（ここで決めた値だけを使う） ── */
+:root{
+  --bg:#f5efe3; --paper:#fffdf8; --ink:#2a2521; --sub:#6e655c; --faint:#a39a8f; --line:#e3d9c8; --line2:#d3c7b3;
+  --shu:#b3412c; --shu-soft:#f6e4dd; --ok:#4f6b4a; --ok-soft:#e6ede2;
+  --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",sans-serif;
+  --r:10px; --r-s:6px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --shadow:0 1px 2px rgba(60,45,30,.06),0 4px 16px rgba(60,45,30,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%;
+  background-image:radial-gradient(rgba(120,95,60,.035) 1px,transparent 1px);background-size:6px 6px}
+body.locked{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.mincho{font-family:var(--mincho);font-weight:500}
+h1,h2,h3{font-family:var(--mincho);font-weight:700;letter-spacing:.04em;margin:0}
+
+/* ── ボタン ── */
+.btn{appearance:none;border:1px solid var(--line2);background:var(--paper);border-radius:999px;padding:9px 20px;font-size:15px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:var(--s2);line-height:1.4;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--sub)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.main:hover{background:#000}
+.btn.shu{background:var(--shu);border-color:var(--shu);color:#fff}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--sub);padding:9px 12px}
+.btn.quiet:hover{color:var(--ink);background:rgba(0,0,0,.04)}
+.btn.small{padding:6px 14px;font-size:14px}
+.btn svg{width:16px;height:16px;flex:none}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+
+/* ── 上の帯 ── */
+.top{position:sticky;top:0;z-index:20;background:rgba(245,239,227,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1180px;margin:0 auto;padding:10px var(--s5);display:flex;align-items:center;gap:var(--s4)}
+.brand{font-family:var(--mincho);font-weight:700;font-size:18px;letter-spacing:.12em;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand i{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--shu);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+.top .sp{flex:1}
+.who{font-size:14px;color:var(--sub);white-space:nowrap}
+.who b{color:var(--ink);font-weight:600}
+.cloud{font-size:13px;color:var(--sub);border:1px solid var(--line2);border-radius:999px;padding:5px 12px;background:var(--paper);cursor:pointer;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.cloud .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.cloud.dirty .dot{background:#c9a227}
+.cloud.err .dot{background:var(--shu)}
+
+.wrap{max-width:1180px;margin:0 auto;padding:var(--s6) var(--s5) var(--s7)}
+
+/* ── ホーム ── */
+.hero{margin:var(--s4) 0 var(--s6)}
+.hero h1{font-size:30px;line-height:1.5}
+.hero p{color:var(--sub);margin:var(--s3) 0 0;max-width:40em}
+.letters{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s5)}
+.env{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--s5);cursor:pointer;
+  display:flex;flex-direction:column;gap:var(--s3);text-align:left;transition:transform .15s,box-shadow .15s;overflow:hidden}
+.env:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(60,45,30,.08),0 10px 28px rgba(60,45,30,.1)}
+.env::before{content:"";position:absolute;inset:0 0 auto 0;height:64px;background:linear-gradient(170deg,transparent 49.5%,var(--line) 50%,transparent 51%),linear-gradient(190deg,transparent 49.5%,var(--line) 50%,transparent 51%);pointer-events:none;opacity:.9}
+.seal{width:44px;height:44px;border-radius:50%;background:var(--shu);color:#fff;display:grid;place-items:center;font-family:var(--mincho);font-weight:700;font-size:20px;position:relative;z-index:1;
+  box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--shu-soft)}
+.env.done .seal{background:var(--ok);box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--ok-soft)}
+.env h2{font-size:19px;line-height:1.5;margin-top:var(--s2)}
+.env .to{font-size:14px;color:var(--sub);flex:1}
+.env .meta{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);border-top:1px dashed var(--line2);padding-top:var(--s3);font-size:13px;color:var(--sub)}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:#efe8db;color:var(--sub);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.shu{background:var(--shu-soft);color:var(--shu)}
+
+.sub2{display:grid;grid-template-columns:1.3fr 1fr;gap:var(--s5);margin-top:var(--s6)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5)}
+.card h3{font-size:17px;margin-bottom:var(--s3);display:flex;align-items:baseline;gap:var(--s3)}
+.card h3 small{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--sub);letter-spacing:0}
+.plan{list-style:none;margin:0;padding:0}
+.plan li{display:grid;grid-template-columns:7.5em 1fr;gap:var(--s3);padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.plan li:last-child{border:0}
+.plan li b{font-weight:600;font-variant-numeric:tabular-nums}
+.plan li.now{color:var(--shu)}
+.plan li.ev{color:var(--sub)}
+.links{display:flex;flex-direction:column;gap:var(--s2)}
+.link{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r-s);background:var(--bg);cursor:pointer;text-align:left;width:100%}
+.link:hover{border-color:var(--line2)}
+.link span{font-size:13px;color:var(--sub);display:block}
+.link b{font-weight:600}
+.link svg{width:16px;height:16px;flex:none;color:var(--sub)}
+
+/* ── 書く画面 ── */
+.ehead{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s5);flex-wrap:wrap}
+.ehead h1{font-size:22px}
+.ehead .seal{width:36px;height:36px;font-size:17px}
+.steps{display:flex;gap:2px;margin-bottom:var(--s5);background:var(--line);border-radius:999px;padding:3px;overflow-x:auto}
+.steps button{flex:1;min-width:max-content;border:0;background:transparent;border-radius:999px;padding:7px 14px;font-size:14px;color:var(--sub);cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center}
+.steps button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.steps button i{width:6px;height:6px;border-radius:50%;background:transparent;border:1px solid var(--faint)}
+.steps button i.on{background:var(--ink);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:var(--s6);align-items:start}
+.pane{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--s6)}
+.pane .k{font-size:13px;color:var(--shu);letter-spacing:.1em}
+.pane h2{font-size:24px;margin:2px 0 var(--s3)}
+.guide{color:var(--sub);margin:0 0 var(--s4)}
+.guide b{color:var(--ink);font-weight:600}
+.note{border-left:3px solid var(--shu);background:var(--shu-soft);padding:var(--s2) var(--s4);border-radius:0 var(--r-s) var(--r-s) 0;font-size:14px;margin:0 0 var(--s4)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}
+.chip{border:1px dashed var(--line2);background:var(--bg);border-radius:var(--r-s);padding:5px 12px;font-size:14px;cursor:pointer;text-align:left;font-family:var(--mincho)}
+.chip:hover{border-style:solid;border-color:var(--sub)}
+.chiplabel{font-size:13px;color:var(--sub);margin:0 0 6px}
+.tou{display:flex;gap:var(--s3);align-items:center;margin:0 0 var(--s4);flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--paper);padding:6px 16px;font-family:var(--mincho);cursor:pointer;font-size:15px}
+.seg button.on{background:var(--ink);color:#fff}
+textarea.body{width:100%;min-height:180px;resize:vertical;border:1px solid var(--line2);border-radius:var(--r-s);padding:var(--s4);background:#fffefb;
+  font-family:var(--mincho);font-size:18px;line-height:2;outline:none;
+  background-image:linear-gradient(transparent calc(2em - 1px),var(--line) calc(2em - 1px));background-size:100% 2em;background-position:0 calc(var(--s4) - 1px);background-attachment:local}
+textarea.body:focus{border-color:var(--ink)}
+.count{display:flex;align-items:center;gap:var(--s3);font-size:13px;color:var(--sub);margin-top:6px}
+.bar{flex:1;height:3px;background:var(--line);border-radius:2px;position:relative;overflow:hidden;max-width:160px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:2px}
+.bar.over i{background:var(--shu)}
+.ai{margin-top:var(--s5);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);background:var(--bg)}
+.ai .h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
+.ai .h b{font-size:15px}
+.ai .h span{font-size:13px;color:var(--sub)}
+.ask{margin-top:var(--s3);background:var(--paper);border-radius:var(--r-s);padding:var(--s3) var(--s4);font-family:var(--mincho);font-size:17px;border:1px solid var(--line)}
+.ask small{display:block;font-family:var(--sans);font-size:12px;color:var(--faint)}
+.oldasks{margin:var(--s2) 0 0;padding:0 0 0 1.2em;font-size:14px;color:var(--sub)}
+.memo{width:100%;margin-top:var(--s3);min-height:64px;border:1px solid var(--line);border-radius:var(--r-s);padding:var(--s2) var(--s3);background:var(--paper);font-size:15px;resize:vertical}
+.nav{display:flex;justify-content:space-between;margin-top:var(--s5);gap:var(--s3)}
+
+/* 見直し */
+.checks{list-style:none;margin:0 0 var(--s4);padding:0}
+.checks li{display:flex;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px dashed var(--line);font-size:15px;align-items:flex-start}
+.checks li:last-child{border:0}
+.checks .mk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;margin-top:2px;background:var(--ok-soft);color:var(--ok)}
+.checks li.ng .mk{background:var(--shu-soft);color:var(--shu)}
+.checks li.info .mk{background:#efe8db;color:var(--sub)}
+.checks q{quotes:"「" "」";font-family:var(--mincho);background:var(--shu-soft);padding:0 2px}
+.good{background:var(--ok-soft);color:var(--ok);border-radius:var(--r-s);padding:var(--s2) var(--s4);font-size:15px;margin-top:var(--s3)}
+.subbox{margin-top:var(--s5);padding-top:var(--s5);border-top:1px solid var(--line)}
+
+/* ── 便箋（縦書きプレビュー） ── */
+.pv{position:sticky;top:76px}
+.pvh{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--s2);font-size:13px;color:var(--sub)}
+.sheets{display:flex;flex-direction:column;gap:var(--s4);max-height:calc(100vh - 140px);overflow:auto;padding:2px 2px var(--s4)}
+.sheet{--fs:15px;--pitch:1.85;font-size:var(--fs);background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:3px;
+  writing-mode:vertical-rl;padding:1.6em 1.4em;font-family:var(--mincho);align-self:flex-end;position:relative}
+.sheet .ln{block-size:calc(var(--pitch) * 1em);inline-size:calc(var(--n) * 1em);border-left:1px solid #e8c9bf;display:flex;align-items:center;white-space:pre;line-height:1;letter-spacing:0}
+.sheet .ln:first-child{border-right:1px solid #e8c9bf}
+.sheet .ln.end{justify-content:flex-end}
+.sheet .ln .over{background:var(--shu-soft)}
+.ph{display:inline-block;inline-size:5.5em;text-align:center;color:var(--faint);font-size:.8em;border:1px dashed var(--line2);border-radius:3px;padding:.1em 0;letter-spacing:.1em}
+.sheet .pno{position:absolute;writing-mode:horizontal-tb;bottom:4px;left:8px;font-size:11px;color:var(--faint);font-family:var(--sans)}
+.pvnote{font-size:12px;color:var(--faint);margin-top:var(--s2)}
+.fair{position:fixed;inset:0;z-index:60;background:#ece4d6;overflow:auto;padding:var(--s5)}
+.fair .bar2{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto var(--s4)}
+.fair .sheets{max-height:none;align-items:center;overflow:visible}
+.fair .sheet{--fs:clamp(15px,2.6vh,22px);align-self:center}
+
+/* ── モーダル ── */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(42,37,33,.4);display:grid;place-items:center;padding:var(--s4)}
+.mbox{background:var(--paper);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.2);width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:var(--s6)}
+.mbox h2{font-size:22px;margin-bottom:var(--s3)}
+.mbox .x{float:right;margin:-8px -8px 0 0}
+.facts{margin:0;display:grid;grid-template-columns:8em 1fr;gap:0}
+.facts dt,.facts dd{margin:0;padding:var(--s2) 0;border-bottom:1px dashed var(--line);font-size:15px}
+.facts dt{color:var(--sub);font-size:14px}
+.kata{list-style:none;margin:0;padding:0;counter-reset:k}
+.kata li{display:grid;grid-template-columns:5.5em 1fr;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px dashed var(--line)}
+.kata li b{font-family:var(--mincho);font-weight:700}
+.kata li span{font-size:14px;color:var(--sub)}
+
+/* ── はじめに ── */
+.gate{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:var(--s5);
+  background-image:radial-gradient(rgba(120,95,60,.04) 1px,transparent 1px);background-size:6px 6px}
+.gbox{width:min(520px,100%);background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:var(--s7) var(--s6) var(--s6);text-align:center;position:relative}
+.gbox .seal{margin:0 auto var(--s4)}
+.gbox h1{font-size:26px;margin-bottom:var(--s2)}
+.gbox .lead{color:var(--sub);font-size:15px;margin:0 0 var(--s5)}
+.form{text-align:left;display:grid;gap:var(--s4)}
+.f label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.f input,.f select{width:100%;border:1px solid var(--line2);border-radius:var(--r-s);padding:10px 12px;background:#fffefb;font-size:17px;outline:none}
+.f input:focus,.f select:focus{border-color:var(--ink)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.inl{display:flex;align-items:center;gap:var(--s2);font-size:17px}
+.inl select,.inl input{width:5.5em}
+.err{color:var(--shu);font-size:14px;min-height:1.5em;margin:0}
+.big{font-family:var(--mincho);font-size:28px;font-weight:700;letter-spacing:.08em;margin:var(--s4) 0;line-height:1.5}
+.big small{display:block;font-size:16px;font-weight:500;color:var(--sub);letter-spacing:.1em}
+.spell{font-family:var(--mincho);font-size:24px;letter-spacing:.12em;border:2px solid var(--ink);border-radius:var(--r);padding:var(--s4);margin:var(--s4) 0;background:#fffefb;word-break:keep-all;line-height:1.6}
+.spell small{display:block;font-family:var(--sans);font-size:12px;color:var(--sub);letter-spacing:.1em;margin-bottom:4px}
+.gfoot{margin-top:var(--s5);font-size:14px}
+.gfoot button{background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;font-size:14px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;transition:.25s;z-index:90;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+@media (max-width:1000px){
+  .grid{grid-template-columns:1fr}
+  .pv{position:static}
+  .sheets{max-height:none;align-items:center}
+  .sheet{align-self:center}
+}
+@media (max-width:820px){
+  .letters{grid-template-columns:1fr}
+  .sub2{grid-template-columns:1fr}
+  .who{display:none}
+  .pane{padding:var(--s5)}
+  .hero h1{font-size:24px}
+}
+@media print{
+  .top,.wrap,.toast,.fair .bar2{display:none!important}
+  .fair{position:static;background:#fff;padding:0}
+  .fair .sheet{box-shadow:none;break-after:page}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="brand"><i></i>お礼状をかく</div>
+    <div class="sp"></div>
+    <div class="who" id="who"></div>
+    <button class="cloud" id="cloudBtn" type="button"><span class="dot"></span><span id="cloudTxt">預けていません</span></button>
+  </div>
+</header>
+
+<main class="wrap" id="home"></main>
+<main class="wrap" id="edit" hidden></main>
+
+<div class="fair" id="fair" hidden></div>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div class="gate" id="gate" hidden><div class="gbox" id="gbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const API="https://kishou.ryousukey0113.workers.dev";
+const KEY="thanks_work";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get:k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const len=s=>[...String(s||"").replace(/\s/g,"")].length;
+const fmtTime=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;};
+const z2h=s=>String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+let toastT; function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600);}
+const IC={
+  back:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg>',
+  next:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg>',
+  check:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3 3 7-7"/></svg>',
+  paper:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="1.5" width="10" height="13" rx="1"/><path d="M6 4v8M9 4v8"/></svg>',
+};
+
+/* ── 事実シート（先生用ページで書きかえられる。ここは最初の値） ── */
+const FACT_KEYS=["プロジェクト名","目的","支援の使い道","制作の内容","背景","応援希望額","応援額","上映会","上映会の様子","そのほか"];
+const FACTS_DEFAULT={
+  "プロジェクト名":"東稜高生応援プロジェクト（京都府「府立学校特色化応援ファンディング事業」）",
+  "目的":"コミュニケーション能力を育てるため、生徒がワクワクしながら取り組める事業を行う。制作したものを公開するフェスティバルを開き、地域との交流を図る。",
+  "支援の使い道":"ICT機器（プロジェクションマッピング用プロジェクター）などの充実",
+  "制作の内容":"アニメやイラストを用いて、地域の人々の願いを投影するプロジェクションマッピング。生徒は制作を通じて表現力などさまざまな力を伸ばす。",
+  "背景":"本校は防災教育など、地域貢献に力を入れてきた。プロジェクションマッピングは、地域の人々と一緒に楽しみながら社会や環境について学ぶ、新しい取組。",
+  "応援希望額":"2,640,000円",
+  "応援額":"932,000円（うち執行済額 619,960円）",
+  "上映会":"2027年1月16日（土）",
+  "上映会の様子":"",
+  "そのほか":"",
+  paperChars:25, paperLines:12
+};
+let FACTS=Object.assign({},FACTS_DEFAULT,JSON.parse(ls.get("thanks_facts")||"{}"));
+const EVENT_DAY=new Date(2027,0,16);
+const afterEvent=()=>Date.now()>=EVENT_DAY.getTime()+18*3600e3;
+
+/* ── 3種類の手紙 ── */
+const KINDS={
+  "1":{no:"一",mk:"①",title:"上映会に来てくださった方へ",to:"1月16日の上映会に足を運んでくださり、クラウドファンディングでも支援してくださった方へ。来てくださったことへのお礼も伝えます。"},
+  "2":{no:"二",mk:"②",title:"上映会には来られなかった方へ",to:"支援してくださったけれど、上映会には来られなかった方へ。おかげさまで無事に終えられたことを報告します。"},
+  "3":{no:"三",mk:"③",title:"支援してくださったすべての方へ",to:"上映会にはふれなくても成り立つ、いちばん広く使えるお礼状。シンプルに、支援への感謝を伝えます。"},
+};
+/* ── 手紙の型（5つの欄） ── */
+const PARTS=[
+  {id:"zen",k:"前文",title:"頭語と、はじめのあいさつ",min:25,max:90,
+   guide:()=>"手紙の書き出しです。<b>頭語</b>（拝啓など）を選んで、相手の健康や日ごろのお礼を伝えるあいさつを続けます。発送の時期がまだ決まっていないので、<b>季節のことば（時候のあいさつ）は使いません</b>。",
+   chips:["皆様にはますます御清祥のこととお喜び申し上げます。","平素より本校の教育活動に御理解と御協力を賜り、厚く御礼申し上げます。","皆様にはお変わりなくお過ごしのことと存じます。"],chipMode:"add"},
+  {id:"rei",k:"主文 1",title:"支援へのお礼",min:40,max:140,
+   guide:()=>"<b>何に対してのお礼か</b>をはっきり書きます。「さて、」で始めると、前文から自然に本題に入れます。",
+   chips:["さて、このたびは","このたびは、"],chipMode:"start"},
+  {id:"hou",k:"主文 2",title:"御報告",min:60,max:220,
+   guide:k=>({
+     "1":"上映会に<b>来てくださったことへのお礼</b>と、<b>当日の様子</b>を書きます。上映会に行っていない人は、事実シートの「上映会の様子」をもとに書こう。",
+     "2":"上映会を<b>無事に終えられたことの報告</b>です。見ていない方にも様子が浮かぶように書きます。上映会に行っていない人は、事実シートの「上映会の様子」をもとに書こう。",
+     "3":"いただいた支援が<b>どう生かされたか</b>を伝えます（プロジェクターなどの機材、それを使った学び、地域とのつながり）。上映会にはふれなくてかまいません。"})[k],
+   chips:k=>k==="3"?["いただいた御支援により、","おかげさまで、"]:k==="1"?["当日は御多用の中、","おかげさまで、"]:["おかげさまで、","去る一月十六日、"],chipMode:"start"},
+  {id:"omoi",k:"主文 3",title:"自分のことば",min:60,max:220,
+   guide:()=>"ここが手紙の<b>いちばん大事なところ</b>です。東稜の生徒として、<b>あなた自身のことば</b>で書きます。制作や上映会に参加していなくても大丈夫。支援してくれる人がいると知って感じたこと、東稜で地域とかかわった経験、卒業を前に思うことなど。「AIに問いかけてもらう」を使って、材料を集めよう。",
+   chips:[],chipMode:"start"},
+  {id:"kore",k:"末文",title:"結びのあいさつ",min:25,max:110,
+   guide:()=>"これからのことにひとことふれて、<b>相手を気づかうあいさつ</b>で締めくくります。結語（敬具など）は、頭語に合わせて自動で入ります。",
+   chips:["今後とも本校への御支援を賜りますよう、よろしくお願い申し上げます。","末筆ながら、皆様の御健康と御多幸を心よりお祈り申し上げます。"],chipMode:"add"},
+];
+const TOU={"拝啓":"敬具","謹啓":"謹白"};
+const STEPS=[...PARTS.map(p=>p.title),"見直して提出"];
+
+/* ── ワーク（この端末に保存。サーバーには控えを預ける） ── */
+const blankLetter=()=>({tou:"拝啓",zen:"",rei:"",hou:"",omoi:"",kore:"",memo:{},asks:{},check:null,sub:0,subText:""});
+let W; try{W=JSON.parse(ls.get(KEY)||"null")}catch(e){W=null}
+if(!W||typeof W!=="object") W={};
+W.me=W.me||{}; W.L=W.L||{}; for(const k of ["1","2","3"]) W.L[k]=Object.assign(blankLetter(),W.L[k]||{});
+let dirty=false, cloudState="";
+function save(){ W.updated=Date.now(); ls.set(KEY,JSON.stringify(W)); dirty=true; paintCloud(); }
+const token=()=>{let t=ls.get("thanks_token"); if(!t){t=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join(""); ls.set("thanks_token",t);} return t;};
+const meOk=()=>["cls","no","sei","mei"].every(k=>String(W.me[k]||"").trim());
+const meText=(sp)=>`${W.me.cls} ${W.me.no}番${sp?"　":" "}${W.me.sei} ${W.me.mei}`;
+
+/* ── サーバー ── */
+async function api(op,body,opts={}){
+  const pass=opts.pass||ls.get("bunko_pass");
+  const r=await fetch(API,{method:"POST",keepalive:!!opts.keepalive,headers:{"X-Op":op,"Content-Type":"application/json","X-Pass":encodeURIComponent(pass)},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){ const e=new Error("合言葉がちがうようです"); e.pass=true; throw e; }
+  if(!r.ok) throw new Error(j.message||"うまくつながりませんでした。少し待ってもう一度押してね");
+  return j;
+}
+let cloudBusy=false;
+async function cloudSave(opts={}){
+  if(!meOk()||!ls.get("bunko_pass")||cloudBusy) return {skip:true};
+  cloudBusy=true; dirty=false;
+  try{
+    const j=await api("th_save",{token:token(),code:ls.get("thanks_spell"),who:W.me,work:W},opts);
+    ls.set("thanks_spell",j.code); ls.set("thanks_saved",String(j.savedAt)); cloudState=""; return {ok:true,code:j.code};
+  }catch(e){ dirty=true; cloudState="err"; if(e.pass) ls.set("bunko_pass",""); return {err:e.message,pass:e.pass}; }
+  finally{ cloudBusy=false; paintCloud(); }
+}
+function paintCloud(){
+  const at=+ls.get("thanks_saved")||0, b=$("cloudBtn");
+  b.classList.toggle("dirty",dirty&&cloudState!=="err"); b.classList.toggle("err",cloudState==="err");
+  $("cloudTxt").textContent=cloudState==="err"?"預けられませんでした":dirty?"この iPad に保存済み":at?`預けました ${fmtTime(at)}`:"預けていません";
+  $("who").innerHTML=meOk()?`<b>${esc(meText())}</b>`:"";
+}
+setInterval(()=>{ if(dirty) cloudSave(); },180000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"&&dirty) cloudSave({keepalive:true}); });
+async function loadFacts(){
+  if(!ls.get("bunko_pass")) return;
+  try{ const j=await api("th_facts",{}); if(j.facts){ FACTS=Object.assign({},FACTS_DEFAULT,j.facts); ls.set("thanks_facts",JSON.stringify(j.facts)); render(); } }catch(e){}
+}
+
+/* ── 手紙を組み立てる ── */
+function paras(k){
+  const L=W.L[k], out=[];
+  const t=s=>String(s||"").trim();
+  out.push({text:L.tou+"　"+t(L.zen).replace(/\n+/g,""),key:"zen"});
+  for(const id of ["rei","hou","omoi","kore"]){
+    const v=t(L[id]); if(!v) continue;
+    v.split(/\n+/).filter(s=>s.trim()).forEach(s=>out.push({text:"　"+s.trim(),key:id}));
+  }
+  return out;
+}
+function plainText(k){ const L=W.L[k]; return paras(k).map(p=>p.text).join("\n")+"\n"+TOU[L.tou]; }
+const HANG="、。，．」』）";
+function wrap(text,n){
+  const ch=[...text], lines=[]; let cur=[];
+  for(let i=0;i<ch.length;i++){
+    if(cur.length>=n){ if(HANG.includes(ch[i])&&cur.length===n){ cur.push(ch[i]); lines.push(cur); cur=[]; continue; } lines.push(cur); cur=[]; }
+    cur.push(ch[i]);
+  }
+  if(cur.length||!lines.length) lines.push(cur);
+  return lines.map(a=>a.join(""));
+}
+function layout(k){
+  const n=+FACTS.paperChars||25, L=W.L[k], lines=[];
+  for(const p of paras(k)) for(const s of wrap(p.text,n)) lines.push({t:s});
+  lines.push({t:TOU[L.tou],end:true});
+  lines.push({t:"",blank:true});
+  lines.push({ph:"日付は空欄",indent:2});
+  lines.push({ph:"署名は空欄",end:true});
+  lines.push({ph:"宛名は空欄"});
+  return lines;
+}
+function sheetsHTML(k){
+  const n=+FACTS.paperChars||25, per=+FACTS.paperLines||12, lines=layout(k), pages=[];
+  for(let i=0;i<lines.length;i+=per) pages.push(lines.slice(i,i+per));
+  return pages.map((pg,pi)=>`<div class="sheet" style="--n:${n}">`+
+    Array.from({length:per},(_,i)=>{ const l=pg[i]; if(!l) return '<div class="ln"></div>';
+      const body=l.ph?`${"　".repeat(l.indent||0)}<span class="ph">${esc(l.ph)}</span>`:esc(l.t);
+      return `<div class="ln${l.end?" end":""}">${body}</div>`; }).join("")+
+    `<span class="pno">${pi+1} / ${pages.length} 枚目</span></div>`).join("");
+}
+const pageCount=k=>Math.ceil(layout(k).length/(+FACTS.paperLines||12));
+
+/* ── 進みぐあい ── */
+const partDone=(k,id)=>{ const p=PARTS.find(x=>x.id===id); return len(W.L[k][id])>=Math.min(p.min,20); };
+const doneCount=k=>PARTS.filter(p=>partDone(k,p.id)).length;
+function status(k){
+  const L=W.L[k], n=doneCount(k);
+  if(L.sub&&L.subText===plainText(k)) return {t:"提出済み",c:"ok",done:true};
+  if(L.sub) return {t:"提出後に書きかえ",c:"shu"};
+  if(!n&&!len(L.zen+L.rei+L.hou+L.omoi+L.kore)) return {t:"まだ",c:""};
+  return {t:"下書き中",c:""};
+}
+
+/* ── ホーム ── */
+const PLAN=[
+  {d:"12/15・16",t:"③を書いて提出する",s:new Date(2026,11,15),e:new Date(2026,11,17)},
+  {d:"1/12・13",t:"③を清書する／①②の下書き",s:new Date(2027,0,12),e:new Date(2027,0,14)},
+  {d:"1/16（土）",t:"上映会",ev:true,s:new Date(2027,0,16),e:new Date(2027,0,17)},
+  {d:"1/19",t:"①②の報告を書いて提出する",s:new Date(2027,0,19),e:new Date(2027,0,20)},
+  {d:"1/20",t:"①②を清書する（最終回）",s:new Date(2027,0,20),e:new Date(2027,0,21)},
+];
+function renderHome(){
+  const now=Date.now();
+  $("home").innerHTML=`
+  <section class="hero">
+    <h1>支援してくださった方へ、三通の手紙を。</h1>
+    <p>クラウドファンディング「東稜高生応援プロジェクト」で支援してくださった方へ、お礼状を書きます。ここで下書きを仕上げて提出し、清書は便箋に手で書きます。宛名・日付・署名は空けておきます（あとで事務の方が書きます）。</p>
+  </section>
+  <section class="letters">
+    ${["1","2","3"].map(k=>{ const K=KINDS[k], st=status(k), n=doneCount(k);
+      return `<button class="env${st.done?" done":""}" data-k="${k}" type="button">
+        <div class="seal">${K.no}</div>
+        <h2>${K.mk} ${esc(K.title)}</h2>
+        <div class="to">${esc(K.to)}</div>
+        <div class="meta"><div class="dots">${PARTS.map(p=>`<i class="${partDone(k,p.id)?"on":""}"></i>`).join("")}</div>
+          <span>${n?`${len(plainText(k))}字・便箋${pageCount(k)}枚`:""}</span><span class="tag ${st.c}">${st.t}</span></div>
+      </button>`;}).join("")}
+  </section>
+  <section class="sub2">
+    <div class="card"><h3>すすめかた <small>日程は変わることがあります</small></h3>
+      <ul class="plan">${PLAN.map(p=>`<li class="${p.ev?"ev":""} ${now>=p.s&&now<p.e?"now":""}"><b>${p.d}</b><span>${p.t}</span></li>`).join("")}</ul></div>
+    <div class="card"><h3>書く前に</h3>
+      <div class="links">
+        <button class="link" id="openFacts" type="button"><div><b>事実シート</b><span>手紙に書いてよい事実（金額・使い道・上映会）</span></div>${IC.next}</button>
+        <button class="link" id="openKata" type="button"><div><b>お礼状の型</b><span>前文・主文・末文・後付けの順番</span></div>${IC.next}</button>
+      </div></div>
+  </section>`;
+  $("home").querySelectorAll(".env").forEach(b=>b.onclick=()=>openEdit(b.dataset.k,0));
+  $("openFacts").onclick=showFacts; $("openKata").onclick=showKata;
+}
+function openModal(html){ $("mbox").innerHTML=`<button class="btn quiet x" type="button" onclick="closeModal()">とじる</button>`+html; $("modal").hidden=false; document.body.classList.add("locked"); }
+function closeModal(){ $("modal").hidden=true; document.body.classList.remove("locked"); }
+$("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
+function showFacts(){
+  openModal(`<h2>事実シート</h2><p class="guide">手紙には、ここにある事実だけを書きます。わからないことは書かないか、先生に聞こう。</p>
+  <div class="note">応援額は、応援希望額に届いていません。「目標を達成しました」とは書かないようにしよう。</div>
+  <dl class="facts">${FACT_KEYS.map(k=>`<dt>${esc(k)}</dt><dd>${FACTS[k]?esc(FACTS[k]):'<span style="color:var(--faint)">'+(k==="上映会の様子"?"上映会のあとに、先生が書きます":"—")+'</span>'}</dd>`).join("")}</dl>`);
+}
+function showKata(){
+  openModal(`<h2>お礼状の型</h2><p class="guide">縦書きの手紙は、この順番で書きます。この画面の5つの欄は、上から順にこの型になっています。</p>
+  <ul class="kata">
+    <li><b>前文</b><div>頭語（拝啓）＋はじめのあいさつ<br><span>今回は季節のことばを使わない</span></div></li>
+    <li><b>主文</b><div>「さて、」から本題。支援へのお礼、御報告、自分のことば</div></li>
+    <li><b>末文</b><div>結びのあいさつ＋結語（敬具）<br><span>結語は行の下にそろえる</span></div></li>
+    <li><b>後付け</b><div>日付・署名・宛名<br><span>今回は空けておく（事務の方が書く）</span></div></li>
+  </ul>
+  <p class="guide" style="margin-top:16px">頭語と結語は組み合わせが決まっています。拝啓 → 敬具、謹啓（よりあらたまった言い方） → 謹白。</p>`);
+}
+
+/* ── 書く画面 ── */
+let curK="3", curStep=0;
+function openEdit(k,step){ curK=k; curStep=step||firstOpenStep(k); $("home").hidden=true; $("edit").hidden=false; renderEdit(); scrollTo(0,0); }
+function firstOpenStep(k){ const i=PARTS.findIndex(p=>!partDone(k,p.id)); return i<0?PARTS.length:i; }
+function goHome(){ $("edit").hidden=true; $("home").hidden=false; renderHome(); scrollTo(0,0); if(dirty) cloudSave(); }
+function renderEdit(){
+  const k=curK, K=KINDS[k], L=W.L[k];
+  $("edit").innerHTML=`
+  <div class="ehead">
+    <button class="btn quiet" type="button" id="back">${IC.back}三通の手紙へ</button>
+    <div class="seal">${K.no}</div><h1>${K.mk} ${esc(K.title)}</h1>
+  </div>
+  <nav class="steps">${STEPS.map((s,i)=>`<button type="button" class="${i===curStep?"on":""}" data-i="${i}"><i class="${i<PARTS.length?(partDone(k,PARTS[i].id)?"on":""):(status(k).done?"on":"")}"></i>${s}</button>`).join("")}</nav>
+  <div class="grid">
+    <section class="pane" id="pane"></section>
+    <aside class="pv"><div class="pvh"><span>便箋で見ると</span><button class="btn quiet small" type="button" id="fairBtn">${IC.paper}大きく見る</button></div>
+      <div class="sheets" id="sheets"></div><div class="pvn pvnote" id="pvnote"></div></aside>
+  </div>`;
+  $("back").onclick=goHome; $("fairBtn").onclick=()=>openFair(k);
+  $("edit").querySelectorAll(".steps button").forEach(b=>b.onclick=()=>{ curStep=+b.dataset.i; renderEdit(); });
+  if(curStep<PARTS.length) renderPart(); else renderReview();
+  paintPreview();
+}
+function paintPreview(){
+  const k=curK; $("sheets").innerHTML=sheetsHTML(k);
+  $("pvnote").textContent=`1行${FACTS.paperChars||25}字・1枚${FACTS.paperLines||12}行で計算した目安です。全部で${len(plainText(k))}字、便箋${pageCount(k)}枚。`;
+}
+function renderPart(){
+  const k=curK, L=W.L[k], p=PARTS[curStep];
+  const chips=typeof p.chips==="function"?p.chips(k):p.chips;
+  const asks=L.asks[p.id]||[];
+  const evNote=p.id==="hou"&&k!=="3"&&!afterEvent()?`<div class="note">上映会（1月16日）はこれからです。この欄は、上映会のあとに書き足そう。いまは空けておいてもかまいません。</div>`:"";
+  $("pane").innerHTML=`
+    <div class="k">${p.k}　${curStep+1} / ${PARTS.length}</div>
+    <h2>${p.title}</h2>
+    <p class="guide">${p.guide(k)}</p>${evNote}
+    ${p.id==="zen"?`<div class="tou"><span class="chiplabel" style="margin:0">頭語</span><div class="seg">${Object.keys(TOU).map(t=>`<button type="button" data-t="${t}" class="${L.tou===t?"on":""}">${t}</button>`).join("")}</div><span class="chiplabel" style="margin:0">結語は「${TOU[L.tou]}」になります</span></div>`:""}
+    ${chips.length?`<p class="chiplabel">${p.chipMode==="add"?"よく使われるあいさつ（押すと欄に入ります。自分で書いてもOK）":"書き出しの例（押すと欄の最初に入ります）"}</p><div class="chips">${chips.map(c=>`<button type="button" class="chip">${esc(c)}</button>`).join("")}</div>`:""}
+    <textarea class="body" id="ta" placeholder="ここに書こう">${esc(L[p.id])}</textarea>
+    <div class="count"><span id="cnt"></span><div class="bar" id="bar"><i></i></div><span>目安 ${p.min}〜${p.max}字</span></div>
+    ${p.chipMode!=="add"||p.id==="kore"?`<div class="ai">
+      <div class="h"><div><b>AIに問いかけてもらう</b><br><span>文章は書きません。書く材料を引き出す問いを1つ出します</span></div><button class="btn small" type="button" id="askBtn">問いかけてもらう</button></div>
+      <div id="asks">${asks.length?`<div class="ask"><small>AIの問い</small>${esc(asks[asks.length-1])}</div>${asks.length>1?`<ol class="oldasks">${asks.slice(0,-1).reverse().map(a=>`<li>${esc(a)}</li>`).join("")}</ol>`:""}`:""}</div>
+      <textarea class="memo" id="memo" placeholder="問いへの答えを、ここにメモしてもいいよ（手紙には入りません）">${esc(L.memo[p.id]||"")}</textarea>
+    </div>`:""}
+    <div class="nav">
+      <button class="btn" type="button" id="prev" ${curStep?"":"disabled"}>${IC.back}前へ</button>
+      <button class="btn main" type="button" id="next">${curStep===PARTS.length-1?"見直しへ":"次へ"}${IC.next}</button>
+    </div>`;
+  const ta=$("ta");
+  const paintCnt=()=>{ const n=len(ta.value); $("cnt").textContent=`${n}字`; const b=$("bar"); b.classList.toggle("over",n>p.max); b.firstElementChild.style.width=Math.min(100,n/p.max*100)+"%"; };
+  const grow=()=>{ ta.style.height="auto"; ta.style.height=Math.max(180,ta.scrollHeight+4)+"px"; };
+  ta.addEventListener("input",()=>{ L[p.id]=ta.value; save(); paintCnt(); grow(); paintPreview(); paintStepDots(); });
+  paintCnt(); requestAnimationFrame(grow);
+  $("pane").querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{ L.tou=b.dataset.t; save(); renderEdit(); });
+  $("pane").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    const c=b.textContent, v=ta.value.trim();
+    if(p.chipMode==="add"){ if(v.includes(c)) return; ta.value=v?v+c:c; }
+    else{ if(v.startsWith(c)) return; ta.value=c+v; }
+    ta.dispatchEvent(new Event("input")); ta.focus();
+  });
+  if($("memo")) $("memo").addEventListener("input",e=>{ L.memo[p.id]=e.target.value; save(); });
+  if($("askBtn")) $("askBtn").onclick=()=>askAI(p.id);
+  $("prev").onclick=()=>{ curStep--; renderEdit(); scrollTo(0,0); };
+  $("next").onclick=()=>{ curStep++; renderEdit(); scrollTo(0,0); if(dirty) cloudSave(); };
+}
+function paintStepDots(){ const k=curK; $("edit").querySelectorAll(".steps button").forEach((b,i)=>{ if(i<PARTS.length) b.firstElementChild.classList.toggle("on",partDone(k,PARTS[i].id)); }); }
+async function askAI(part){
+  const k=curK, L=W.L[k], b=$("askBtn"); if(!ls.get("bunko_pass")){ openGate(); return; }
+  b.disabled=true; b.innerHTML='<span class="spin"></span>考えています';
+  try{
+    const j=await api("th_ask",{kind:k,part,cur:L[part],memo:L.memo[part]||"",prev:L.asks[part]||[],facts:factsForAI()});
+    (L.asks[part]=L.asks[part]||[]).push(j.ask); L.asks[part]=L.asks[part].slice(-5); save();
+    if(curStep<PARTS.length&&PARTS[curStep].id===part) renderPart();
+  }catch(e){ toast(e.pass?"合言葉を入れ直してね":e.message); if(e.pass) openGate(); b.disabled=false; b.textContent="問いかけてもらう"; }
+}
+function factsForAI(){ const o={}; for(const k of FACT_KEYS) if(FACTS[k]) o[k]=FACTS[k]; return o; }
+
+/* ── 見直し ── */
+const RX_GOAL=/目標(金額|額)?(を|に)?(達成|到達|突破)|満額|目標を上回/;
+const RX_VISIT=/来場|お越し|足をお運び|来てくださ|来ていただ|御覧いただき|ご覧いただき|お運びいただ/;
+const RX_CASUAL=/すごく|すごい|めっちゃ|とても嬉しかったです|なので、|とか|ちゃんと|やっぱり|ぜんぜん|全然|いっぱい/;
+function bigrams(s){ const a=[...String(s).replace(/\s/g,"")], set=new Set(); for(let i=0;i<a.length-1;i++) set.add(a[i]+a[i+1]); return set; }
+function sim(a,b){ const A=bigrams(a),B=bigrams(b); if(A.size<30||B.size<30) return 0; let n=0; for(const x of A) if(B.has(x)) n++; return 2*n/(A.size+B.size); }
+function localChecks(k){
+  const L=W.L[k], out=[], body=["rei","hou","omoi","kore"].map(x=>L[x]||"").join("");
+  for(const p of PARTS){ if(!len(L[p.id])) out.push({ng:true,t:`「${p.title}」がまだ空いています。`}); }
+  if(RX_GOAL.test(body+L.zen)) out.push({ng:true,t:"「目標を達成」「満額」のように読める表現があります。応援額は応援希望額に届いていません。事実シートを見直そう。"});
+  if(k!=="1"&&RX_VISIT.test(body)) out.push({ng:true,t:`${KINDS[k].mk}は、上映会に来ていない方（または来たかどうかわからない方）への手紙です。来場を前提にした表現がないか見直そう。`});
+  if(k==="1"&&len(L.hou)&&!RX_VISIT.test(body)) out.push({ng:true,t:"①は上映会に来てくださった方への手紙です。来てくださったことへのお礼が入っているか確かめよう。"});
+  const m=body.match(RX_CASUAL); if(m) out.push({ng:true,t:`「${m[0]}」は話しことばです。手紙のことばに直せないか考えよう。`});
+  const yen=(body.match(/[0-9０-９,，]+円/g)||[]).map(z2h).map(s=>s.replace(/[,，]/g,""));
+  const okYen=[FACTS["応援希望額"],FACTS["応援額"]].join(" ").replace(/,/g,"").match(/\d+円/g)||[];
+  for(const y of yen) if(!okYen.includes(y)) out.push({ng:true,t:`「${y}」は事実シートの金額と合っていないようです。`});
+  for(const o of ["1","2","3"]) if(o!==k){ const s=sim(body,["rei","hou","omoi","kore"].map(x=>W.L[o][x]||"").join("")); if(s>.75) out.push({ng:true,t:`${KINDS[o].mk}の手紙とほとんど同じ文章です（${Math.round(s*100)}%）。相手に合わせて書き分けよう。`}); }
+  const pc=pageCount(k); out.push({info:true,t:`全部で${len(plainText(k))}字、便箋${pc}枚くらいです。${pc>3?"少し長めです。読む方の負担にならないか考えてみよう。":""}`});
+  if(!out.some(x=>x.ng)) out.unshift({t:"空いている欄や、気になる表現は見つかりませんでした。"});
+  return out;
+}
+function renderReview(){
+  const k=curK, L=W.L[k], st=status(k), checks=localChecks(k), blocking=PARTS.some(p=>!len(L[p.id]));
+  const c=L.check;
+  $("pane").innerHTML=`
+    <div class="k">見直し</div><h2>見直して提出</h2>
+    <p class="guide">提出の前に、右の便箋を<b>声に出して読んで</b>みよう。読む方の顔を思い浮かべて、失礼なところや、わかりにくいところがないか確かめます。</p>
+    <ul class="checks">${checks.map(x=>`<li class="${x.ng?"ng":x.info?"info":""}"><span class="mk">${x.ng?"!":x.info?"i":"✓"}</span><span>${esc(x.t)}</span></li>`).join("")}</ul>
+    <div class="ai">
+      <div class="h"><div><b>AIに点検してもらう</b><br><span>敬語・表記・事実・書き分けを見て、見直すところを教えてくれます（直した文は出しません）</span></div>
+        <button class="btn small" type="button" id="chkBtn">点検してもらう</button></div>
+      <div id="chkOut">${c?checkHTML(c):""}</div>
+    </div>
+    <div class="subbox">
+      <div class="row" style="justify-content:space-between">
+        <div><b>提出</b>　<span class="tag ${st.c}">${st.t}</span>${L.sub?`<span style="font-size:13px;color:var(--sub);margin-left:8px">${fmtTime(L.sub)} に提出</span>`:""}</div>
+        <div class="row"><button class="btn" type="button" id="fair2">${IC.paper}清書用に大きく見る</button>
+          <button class="btn shu" type="button" id="subBtn" ${blocking?"disabled":""}>${L.sub?"もう一度提出する":"この手紙を提出する"}</button></div>
+      </div>
+      <p class="guide" style="margin:12px 0 0;font-size:14px">${blocking?"空いている欄を書いてから提出できます。":"提出したあとも書き直せます。書き直したら、もう一度提出してね。"}${k!=="3"&&!afterEvent()?" ①②は、上映会のあとに「御報告」を書き足してから提出します。":""}</p>
+    </div>
+    <div class="nav"><button class="btn" type="button" id="prev">${IC.back}前へ</button><button class="btn quiet" type="button" id="home2">三通の手紙へ</button></div>`;
+  $("prev").onclick=()=>{ curStep--; renderEdit(); };
+  $("home2").onclick=goHome; $("fair2").onclick=()=>openFair(k);
+  $("chkBtn").onclick=checkAI; $("subBtn").onclick=submit;
+}
+function checkHTML(c){
+  const stale=c.text!==plainText(curK);
+  return `<ul class="checks" style="margin:12px 0 0">${c.notes.length?c.notes.map(n=>`<li class="ng"><span class="mk">!</span><span><span class="tag shu">${esc(n.tag)}</span> ${n.quote?`<q>${esc(n.quote)}</q> `:""}${esc(n.why)}</span></li>`).join(""):`<li><span class="mk">✓</span><span>大きく直すところは見つかりませんでした。</span></li>`}</ul>
+  ${c.good?`<div class="good">よいところ：${esc(c.good)}</div>`:""}
+  <p style="font-size:12px;color:var(--faint);margin:8px 0 0">${fmtTime(c.at)} に点検${stale?"（そのあと書きかえています。もう一度点検できます）":""}。AIの指摘がいつも正しいとは限りません。迷ったら先生に聞こう。</p>`;
+}
+async function checkAI(){
+  const k=curK, b=$("chkBtn"); if(!ls.get("bunko_pass")){ openGate(); return; }
+  b.disabled=true; b.innerHTML='<span class="spin"></span>読んでいます';
+  try{
+    const text=plainText(k), j=await api("th_check",{kind:k,text,facts:factsForAI()});
+    W.L[k].check={notes:j.notes||[],good:j.good||"",at:Date.now(),text}; save();
+    $("chkOut").innerHTML=checkHTML(W.L[k].check);
+  }catch(e){ toast(e.message); if(e.pass) openGate(); }
+  finally{ b.disabled=false; b.textContent="点検してもらう"; }
+}
+async function submit(){
+  const k=curK, L=W.L[k], b=$("subBtn");
+  if(!meOk()){ openGate(); return; }
+  const ng=localChecks(k).filter(x=>x.ng);
+  if(ng.length&&!confirm(`見直しの「!」が${ng.length}つ残っています。このまま提出しますか？`)) return;
+  b.disabled=true; b.innerHTML='<span class="spin"></span>送っています';
+  try{
+    const text=plainText(k), parts={}; for(const p of PARTS) parts[p.id]=L[p.id];
+    const j=await api("th_submit",{token:token(),kind:k,who:W.me,parts,tou:L.tou,ketsu:TOU[L.tou],text});
+    L.sub=j.updated; L.subText=text; save(); cloudSave(); toast("提出しました"); renderEdit();
+  }catch(e){ toast(e.message); if(e.pass) openGate(); b.disabled=false; b.textContent="この手紙を提出する"; }
+}
+
+/* ── 清書用（大きく） ── */
+function openFair(k){
+  const f=$("fair"); f.hidden=false; document.body.classList.add("locked");
+  f.innerHTML=`<div class="bar2"><div><b class="mincho" style="font-size:18px">${KINDS[k].mk} ${esc(KINDS[k].title)}</b><div style="font-size:13px;color:var(--sub)">この通りに便箋へ書き写します。宛名・日付・署名は書きません。</div></div>
+    <button class="btn main" type="button" id="fairClose">とじる</button></div><div class="sheets">${sheetsHTML(k)}</div>`;
+  $("fairClose").onclick=()=>{ f.hidden=true; document.body.classList.remove("locked"); };
+}
+
+/* ── はじめに（組・番号・氏名／合言葉／じゅもん） ── */
+let gStep="form";
+function openGate(step){ gStep=step||"form"; $("gate").hidden=false; document.body.classList.add("locked"); renderGate(); }
+function closeGate(){ $("gate").hidden=true; document.body.classList.remove("locked"); render(); }
+function renderGate(){
+  const g=$("gbox"), me=gTmp||W.me, needPass=!ls.get("bunko_pass");
+  if(gStep==="form"){
+    const cn=String(me.cls||"").match(/(\d+)組/);
+    g.innerHTML=`<div class="seal">礼</div><h1>はじめに</h1>
+      <p class="lead">組・番号・氏名を入れてください。<br>提出した手紙に、この名前がつきます。</p>
+      <div class="form">
+        <div class="f"><label>組と番号</label><div class="inl">3年<select id="gCls"><option value="">－</option>${[1,2,3,4,5,6,7,8].map(n=>`<option ${cn&&+cn[1]===n?"selected":""}>${n}</option>`).join("")}</select>組
+          <input id="gNo" inputmode="numeric" maxlength="2" value="${esc(me.no||"")}" aria-label="番号">番</div></div>
+        <div class="f2">
+          <div class="f"><label>姓</label><input id="gSei" value="${esc(me.sei||"")}" autocomplete="family-name" placeholder="例）東稜"></div>
+          <div class="f"><label>名</label><input id="gMei" value="${esc(me.mei||"")}" autocomplete="given-name" placeholder="例）花子"></div>
+        </div>
+        ${needPass?`<div class="f"><label>合言葉（クラス文庫と同じ）</label><input id="gPass" autocomplete="off"></div>`:""}
+        <p class="err" id="gErr"></p>
+        <button class="btn main" type="button" id="gNext" style="justify-content:center">次へ</button>
+      </div>
+      <div class="gfoot"><button type="button" id="gHave">前に使った「ふっかつのじゅもん」がある人</button>${meOk()?`<br><button type="button" id="gCancel">名前は直さずに戻る</button>`:""}</div>`;
+    $("gNext").onclick=()=>{
+      const cls=$("gCls").value, no=z2h($("gNo").value).replace(/\D/g,""), sei=$("gSei").value.replace(/[\s　]/g,""), mei=$("gMei").value.replace(/[\s　]/g,"");
+      const err=m=>{ $("gErr").textContent=m; };
+      if(!cls) return err("組を選んでください。");
+      if(!no||+no<1||+no>45) return err("番号を数字で入れてください。");
+      if(!sei) return err("姓を入れてください。");
+      if(!mei) return err("名を入れてください。");
+      if(/[0-9０-９]/.test(sei+mei)) return err("氏名に数字が入っています。");
+      if(needPass){ const p=$("gPass").value.trim(); if(!p) return err("合言葉を入れてください。"); ls.set("bunko_pass",p); }
+      gTmp={cls:`3年${cls}組`,no:String(+no),sei,mei}; gStep="confirm"; renderGate();
+    };
+    $("gHave").onclick=()=>{ gStep="spell"; renderGate(); };
+    if($("gCancel")) $("gCancel").onclick=closeGate;
+  }
+  else if(gStep==="confirm"){
+    g.innerHTML=`<div class="seal">礼</div><h1>これで合っていますか？</h1>
+      <div class="big"><small>${esc(gTmp.cls)}　${esc(gTmp.no)}番</small>${esc(gTmp.sei)}　${esc(gTmp.mei)}</div>
+      <p class="lead">漢字もふくめて、もう一度たしかめてください。</p>
+      <p class="err" id="gErr"></p>
+      <div class="row" style="justify-content:center"><button class="btn" type="button" id="gBack">直す</button><button class="btn main" type="button" id="gOk">合っています</button></div>`;
+    $("gBack").onclick=()=>{ gStep="form"; renderGate(); };
+    $("gOk").onclick=async()=>{
+      const b=$("gOk"); b.disabled=true; b.innerHTML='<span class="spin"></span>たしかめています';
+      W.me=gTmp; gTmp=null; save();
+      const r=await cloudSave();
+      if(r.pass){ ls.set("bunko_pass",""); gStep="form"; renderGate(); $("gErr").textContent="合言葉がちがうようです。もう一度入れてください。"; return; }
+      loadFacts();
+      if(r.ok){ gStep="spell_show"; renderGate(); } else { closeGate(); toast("いまはサーバーにつながりませんでした。書いたものはこの iPad に保存されます"); }
+    };
+  }
+  else if(gStep==="spell_show"){
+    g.innerHTML=`<div class="seal">礼</div><h1>ふっかつのじゅもん</h1>
+      <p class="lead">${esc(W.me.sei)}さんの書いたものは、このじゅもんで預けられます。<br>別の iPad で開くときや、消えてしまったときに使います。</p>
+      <div class="spell"><small>ノートなどにメモしておこう</small>${esc(ls.get("thanks_spell"))}</div>
+      <p class="lead" style="font-size:13px">右上の「預けました」を押すと、いつでもじゅもんを見られます。</p>
+      <button class="btn main" type="button" id="gGo">はじめる</button>`;
+    $("gGo").onclick=closeGate;
+  }
+  else if(gStep==="spell"){
+    g.innerHTML=`<div class="seal">礼</div><h1>じゅもんで呼び出す</h1>
+      <p class="lead">前に使ったじゅもんを入れると、書いたものが戻ってきます。<br>この iPad で書いたものは、じゅもんのものに置きかわります。</p>
+      <div class="form">
+        <div class="f"><label>ふっかつのじゅもん</label><input id="gSp" autocomplete="off" placeholder="例）さくら みかん ... 12"></div>
+        ${needPass?`<div class="f"><label>合言葉（クラス文庫と同じ）</label><input id="gPass" autocomplete="off"></div>`:""}
+        <p class="err" id="gErr"></p>
+        <button class="btn main" type="button" id="gLoad" style="justify-content:center">呼び出す</button>
+      </div>
+      <div class="gfoot"><button type="button" id="gBack">戻る</button></div>`;
+    $("gBack").onclick=()=>{ gStep=meOk()?"cloud":"form"; renderGate(); };
+    $("gLoad").onclick=async()=>{
+      const code=$("gSp").value.trim(), pass=needPass?$("gPass").value.trim():ls.get("bunko_pass");
+      if(!code) return $("gErr").textContent="じゅもんを入れてください。";
+      if(!pass) return $("gErr").textContent="合言葉を入れてください。";
+      $("gErr").textContent="呼び出しています…";
+      try{
+        const j=await api("th_load",{code},{pass});
+        ls.set("bunko_pass",pass); ls.set("thanks_token",j.owner); ls.set("thanks_spell",j.code); ls.set("thanks_saved",String(j.savedAt));
+        ls.set(KEY,JSON.stringify(j.work||{})); location.reload();
+      }catch(e){ $("gErr").textContent=e.pass?"合言葉がちがうようです。":e.message; if(e.pass) ls.set("bunko_pass",""); }
+    };
+  }
+  else if(gStep==="cloud"){
+    const at=+ls.get("thanks_saved")||0, sp=ls.get("thanks_spell");
+    g.innerHTML=`<button class="btn quiet" type="button" id="gX" style="position:absolute;top:12px;right:12px">とじる</button>
+      <h1>預ける・呼び出す</h1>
+      <p class="lead">書いたものはこの iPad に保存され、ときどき自動でサーバーにも預けられます。</p>
+      <div class="spell"><small>ふっかつのじゅもん</small>${sp?esc(sp):"（まだ預けていません）"}</div>
+      <p class="lead" style="font-size:13px">${at?`${fmtTime(at)} に預けました`:""}</p>
+      <p class="err" id="gErr"></p>
+      <div class="row" style="justify-content:center"><button class="btn main" type="button" id="gSave">いますぐ預ける</button><button class="btn" type="button" id="gName">組・番号・氏名を直す</button></div>
+      <div class="gfoot"><button type="button" id="gHave">別のじゅもんで呼び出す</button></div>`;
+    $("gX").onclick=closeGate; $("gName").onclick=()=>{ gStep="form"; renderGate(); };
+    $("gHave").onclick=()=>{ gStep="spell"; renderGate(); };
+    $("gSave").onclick=async()=>{ $("gErr").textContent="預けています…"; const r=await cloudSave(); if(r.pass){ gStep="form"; renderGate(); $("gErr").textContent="合言葉を入れ直してください。"; return; } $("gErr").textContent=r.ok?"":r.err||""; if(r.ok) renderGate(); };
+  }
+}
+let gTmp=null;
+$("cloudBtn").onclick=()=>openGate(meOk()?"cloud":"form");
+
+function render(){ paintCloud(); if(!$("edit").hidden) renderEdit(); else renderHome(); }
+render();
+if(!meOk()||!ls.get("bunko_pass")) openGate("form"); else loadFacts();
+</script>
+</body>
+</html>

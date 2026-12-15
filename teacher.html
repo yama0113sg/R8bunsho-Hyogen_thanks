@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お礼状（先生用）</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5efe3;--paper:#fffdf8;--ink:#2a2521;--sub:#6e655c;--faint:#a39a8f;--line:#e3d9c8;--line2:#d3c7b3;--shu:#b3412c;--shu-soft:#f6e4dd;--ok:#4f6b4a;--ok-soft:#e6ede2;
+  --mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7}
+button,input,textarea,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--mincho);font-weight:700;letter-spacing:.04em;margin:0}
+.top{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .in{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;gap:16px;align-items:center}
+.brand{font-family:var(--mincho);font-weight:700;font-size:18px;letter-spacing:.1em;display:flex;gap:10px;align-items:center}
+.brand i{width:20px;height:20px;border-radius:50%;background:var(--shu);display:inline-block}
+.tabs{display:flex;gap:4px;margin-left:24px}
+.tabs button{border:0;background:transparent;padding:6px 14px;border-radius:999px;cursor:pointer;color:var(--sub)}
+.tabs button.on{background:var(--ink);color:#fff}
+.sp{flex:1}
+.wrap{max-width:1200px;margin:0 auto;padding:24px}
+.btn{border:1px solid var(--line2);background:var(--paper);border-radius:999px;padding:7px 16px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--sub)}
+.btn.main{background:var(--ink);border-color:var(--ink);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+.card h2{font-size:18px;margin-bottom:12px}
+.meta{font-size:13px;color:var(--sub)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-weight:600;color:var(--sub);font-size:13px;white-space:nowrap}
+td.c{cursor:pointer}
+td.c:hover{background:var(--bg)}
+.tag{display:inline-block;font-size:12px;padding:1px 10px;border-radius:999px;background:#efe8db;color:var(--sub);white-space:nowrap}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.shu{background:var(--shu-soft);color:var(--shu)}
+.num{font-variant-numeric:tabular-nums}
+.spell{font-family:var(--mincho);letter-spacing:.06em}
+.f{display:grid;grid-template-columns:9em 1fr;gap:12px;align-items:start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.f label{color:var(--sub);font-size:14px;padding-top:6px}
+.f textarea,.f input{width:100%;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fffefb}
+.f textarea{min-height:60px;resize:vertical}
+.gate{max-width:420px;margin:80px auto;text-align:center}
+.gate input{width:100%;border:1px solid var(--line2);border-radius:6px;padding:10px 12px;margin:16px 0;font-size:16px}
+.err{color:var(--shu);font-size:14px;min-height:1.5em}
+.modal{position:fixed;inset:0;background:rgba(42,37,33,.4);z-index:20;display:grid;place-items:center;padding:16px}
+.mbox{background:var(--paper);border-radius:14px;width:min(1000px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:28px}
+.mbox .x{float:right}
+.sheets{display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:16px;margin-top:16px;justify-content:flex-start}
+.sheet{--fs:14px;font-size:var(--fs);background:#fff;border:1px solid var(--line);writing-mode:vertical-rl;padding:1.4em 1.2em;font-family:var(--mincho)}
+.sheet .ln{block-size:1.85em;inline-size:calc(var(--n)*1em);border-left:1px solid #e8c9bf;display:flex;align-items:center;white-space:pre;line-height:1}
+.sheet .ln:first-child{border-right:1px solid #e8c9bf}
+.sheet .ln.end{justify-content:flex-end}
+.ph{display:inline-block;inline-size:5.5em;text-align:center;color:var(--faint);font-size:.8em;border:1px dashed var(--line2);border-radius:3px;letter-spacing:.1em}
+.plain{white-space:pre-wrap;font-family:var(--mincho);font-size:16px;line-height:2;background:#fffefb;border:1px solid var(--line);border-radius:8px;padding:16px 20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><i></i>お礼状　先生用</div>
+  <nav class="tabs" id="tabs" hidden>
+    <button data-t="sub" class="on">提出</button><button data-t="stu">生徒とじゅもん</button><button data-t="facts">事実シート・便箋</button>
+  </nav>
+  <div class="sp"></div>
+  <button class="btn" id="reload" hidden>読みこみ直す</button>
+</div></header>
+<main class="wrap" id="main"></main>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const API="https://kishou.ryousukey0113.workers.dev";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const len=s=>[...String(s||"").replace(/\s/g,"")].length;
+const fmt=t=>{ if(!t) return ""; const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`; };
+let toastT; const toast=m=>{ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2400); };
+const ss={get:k=>{try{return sessionStorage.getItem(k)||""}catch(e){return ""}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+
+const KINDS={"1":"①上映会に来てくださった方へ","2":"②上映会には来られなかった方へ","3":"③支援してくださったすべての方へ"};
+const PARTS=[["zen","前文"],["rei","支援へのお礼"],["hou","御報告"],["omoi","自分のことば"],["kore","結び"]];
+const TOU={"拝啓":"敬具","謹啓":"謹白"};
+const FACT_KEYS=["プロジェクト名","目的","支援の使い道","制作の内容","背景","応援希望額","応援額","上映会","上映会の様子","そのほか"];
+const FACTS_DEFAULT={
+  "プロジェクト名":"東稜高生応援プロジェクト（京都府「府立学校特色化応援ファンディング事業」）",
+  "目的":"コミュニケーション能力を育てるため、生徒がワクワクしながら取り組める事業を行う。制作したものを公開するフェスティバルを開き、地域との交流を図る。",
+  "支援の使い道":"ICT機器（プロジェクションマッピング用プロジェクター）などの充実",
+  "制作の内容":"アニメやイラストを用いて、地域の人々の願いを投影するプロジェクションマッピング。生徒は制作を通じて表現力などさまざまな力を伸ばす。",
+  "背景":"本校は防災教育など、地域貢献に力を入れてきた。プロジェクションマッピングは、地域の人々と一緒に楽しみながら社会や環境について学ぶ、新しい取組。",
+  "応援希望額":"2,640,000円","応援額":"932,000円（うち執行済額 619,960円）","上映会":"2027年1月16日（土）","上映会の様子":"","そのほか":"",paperChars:25,paperLines:12};
+let FACTS=Object.assign({},FACTS_DEFAULT), SUBS=[], STU=[], tab="sub";
+
+async function api(op,body={}){
+  const r=await fetch(API,{method:"POST",headers:{"X-Op":op,"Content-Type":"application/json","X-Teacher":encodeURIComponent(ss.get("bunko_tpass"))},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){ const e=new Error("先生用の合言葉がちがうようです"); e.pass=true; throw e; }
+  if(!r.ok) throw new Error(j.message||j.error||"うまくつながりませんでした");
+  return j;
+}
+const whoKey=w=>`${w&&w.cls}|${w&&w.no}|${w&&w.sei}|${w&&w.mei}`;
+const clsNo=w=>{ const m=String(w&&w.cls||"").match(/(\d+)組/); return (m?+m[1]:99)*100+(+(w&&w.no)||99); };
+const whoText=w=>w?`${w.cls} ${w.no}番 ${w.sei} ${w.mei}`:"";
+
+/* 生徒ごとにまとめる（じゅもんの記録＋提出） */
+function people(){
+  const m=new Map();
+  const get=(w,tok)=>{ const k=tok||whoKey(w); if(!m.has(k)) m.set(k,{who:w,token:tok,L:{},work:null,code:"",savedAt:0}); return m.get(k); };
+  for(const s of STU){ const p=get(s.who,s.owner); p.work=s.work; p.code=s.code; p.savedAt=s.savedAt; p.who=s.who||p.who; }
+  for(const s of SUBS){ const p=get(s.who,s.token); p.L[s.kind]=s; if(!p.who||!p.who.sei) p.who=s.who; }
+  return [...m.values()].sort((a,b)=>clsNo(a.who)-clsNo(b.who));
+}
+function draftText(L){ if(!L) return ""; const t=s=>String(s||"").trim(); const out=[L.tou+"　"+t(L.zen).replace(/\n+/g,"")];
+  for(const id of ["rei","hou","omoi","kore"]) t(L[id]).split(/\n+/).filter(Boolean).forEach(s=>out.push("　"+s.trim()));
+  return out.join("\n")+"\n"+TOU[L.tou||"拝啓"]; }
+
+/* 縦書きの便箋 */
+const HANG="、。，．」』）";
+function wrap(text,n){ const ch=[...text],lines=[]; let cur=[];
+  for(let i=0;i<ch.length;i++){ if(cur.length>=n){ if(HANG.includes(ch[i])&&cur.length===n){cur.push(ch[i]);lines.push(cur);cur=[];continue;} lines.push(cur);cur=[]; } cur.push(ch[i]); }
+  if(cur.length||!lines.length) lines.push(cur); return lines.map(a=>a.join("")); }
+function sheets(text){
+  const n=+FACTS.paperChars||25, per=+FACTS.paperLines||12, ls=String(text||"").split("\n"), ketsu=ls.pop(), lines=[];
+  for(const p of ls) for(const s of wrap(p,n)) lines.push({t:s});
+  lines.push({t:ketsu,end:true},{t:""},{ph:"日付は空欄",indent:2},{ph:"署名は空欄",end:true},{ph:"宛名は空欄"});
+  const pages=[]; for(let i=0;i<lines.length;i+=per) pages.push(lines.slice(i,i+per));
+  return `<div class="sheets">`+pages.map(pg=>`<div class="sheet" style="--n:${n}">`+Array.from({length:per},(_,i)=>{const l=pg[i]; if(!l) return '<div class="ln"></div>';
+    return `<div class="ln${l.end?" end":""}">${l.ph?"　".repeat(l.indent||0)+`<span class="ph">${esc(l.ph)}</span>`:esc(l.t)}</div>`;}).join("")+`</div>`).join("")+`</div>`;
+}
+
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+  if(tab==="sub") renderSub(); else if(tab==="stu") renderStu(); else renderFacts();
+}
+function cell(p,k){
+  const s=p.L[k], d=p.work&&p.work.L&&p.work.L[k];
+  if(s){ const changed=d&&draftText(d)!==s.text; return `<td class="c" data-p="${esc(p.token||whoKey(p.who))}" data-k="${k}"><span class="tag ok">提出 ${fmt(s.updated)}</span>${changed?' <span class="tag shu">その後書きかえ</span>':""}<div class="meta">${len(s.text)}字${s.times>1?`・${s.times}回目`:""}</div></td>`; }
+  if(d&&len(d.zen+d.rei+d.hou+d.omoi+d.kore)) return `<td class="c" data-p="${esc(p.token||whoKey(p.who))}" data-k="${k}"><span class="tag">下書き</span><div class="meta">${len(draftText(d))}字</div></td>`;
+  return `<td><span class="meta">—</span></td>`;
+}
+function renderSub(){
+  const P=people(), cnt=k=>P.filter(p=>p.L[k]).length;
+  $("main").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>提出の状況（${P.length}人）</h2>
+    <div class="row"><button class="btn" id="cp">表としてコピー</button><button class="btn" id="csv">CSV をダウンロード</button></div></div>
+    <p class="meta">マスを押すと、便箋の形で読めます。名前を入れてページを開いた生徒だけが表に出ます。表としてコピーすると、Excel に組・番・姓・名・種類・本文の列で貼れます。</p>
+    <table><thead><tr><th>組</th><th>番</th><th>氏名</th>${["1","2","3"].map(k=>`<th>${KINDS[k]}（${cnt(k)}）</th>`).join("")}</tr></thead>
+    <tbody>${P.map(p=>`<tr><td>${esc(p.who&&p.who.cls)}</td><td class="num">${esc(p.who&&p.who.no)}</td><td>${esc((p.who&&p.who.sei)+" "+(p.who&&p.who.mei))}</td>${["1","2","3"].map(k=>cell(p,k)).join("")}</tr>`).join("")||'<tr><td colspan="6" class="meta">まだだれもいません。</td></tr>'}</tbody></table></div>`;
+  document.querySelectorAll("td.c").forEach(td=>td.onclick=()=>showLetter(td.dataset.p,td.dataset.k));
+  const rows=()=>[["組","番","姓","名","種類","提出","提出日時","字数","本文"],...P.flatMap(p=>["1","2","3"].map(k=>{ const s=p.L[k], d=p.work&&p.work.L&&p.work.L[k]; const text=s?s.text:(d?draftText(d):"");
+    return text&&len(text)>4?[p.who.cls,p.who.no,p.who.sei,p.who.mei,KINDS[k],s?"提出":"下書き",s?fmt(s.updated):"",len(text),text]:null; }).filter(Boolean))];
+  $("cp").onclick=async()=>{ const tsv=rows().map(r=>r.map(c=>{ c=String(c); return /[\t\n"]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join("\t")).join("\n");
+    try{ await navigator.clipboard.writeText(tsv); toast("コピーしました"); }catch(e){ toast("コピーできませんでした"); } };
+  $("csv").onclick=()=>{ const csv="﻿"+rows().map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); const d=new Date(); a.download=`thanks_${d.getMonth()+1}${String(d.getDate()).padStart(2,"0")}.csv`; a.click(); };
+}
+function showLetter(pid,k){
+  const p=people().find(x=>(x.token||whoKey(x.who))===pid); if(!p) return;
+  const s=p.L[k], d=p.work&&p.work.L&&p.work.L[k], text=s?s.text:draftText(d);
+  $("mbox").innerHTML=`<button class="btn x" onclick="$('modal').hidden=true">とじる</button>
+    <h2>${esc(whoText(p.who))}</h2><p class="meta">${KINDS[k]}　${s?`提出 ${fmt(s.updated)}`:"まだ提出していない下書き"}　${len(text)}字</p>
+    ${sheets(text)}
+    <details style="margin-top:16px"><summary class="meta" style="cursor:pointer">横書きの全文（コピー用）</summary><div class="plain" style="margin-top:8px">${esc(text)}</div></details>
+    ${d&&d.check?`<details style="margin-top:8px"><summary class="meta" style="cursor:pointer">AIの点検の記録（${fmt(d.check.at)}）</summary><ul>${(d.check.notes||[]).map(n=>`<li>［${esc(n.tag)}］${n.quote?"「"+esc(n.quote)+"」":""}${esc(n.why)}</li>`).join("")}</ul>${d.check.good?`<p class="meta">よいところ：${esc(d.check.good)}</p>`:""}</details>`:""}`;
+  $("modal").hidden=false;
+}
+$("modal").onclick=e=>{ if(e.target.id==="modal") $("modal").hidden=true; };
+function renderStu(){
+  const P=people();
+  $("main").innerHTML=`<div class="card"><h2>生徒とじゅもん（${P.length}人）</h2>
+  <p class="meta">じゅもんを忘れた生徒に教えるときに使います。じゅもんを入れると、別の iPad でも続きが開けます。</p>
+  <table><thead><tr><th>組</th><th>番</th><th>氏名</th><th>ふっかつのじゅもん</th><th>最後に預けた</th><th>下書きの字数（①②③）</th></tr></thead>
+  <tbody>${P.map(p=>`<tr><td>${esc(p.who&&p.who.cls)}</td><td class="num">${esc(p.who&&p.who.no)}</td><td>${esc((p.who&&p.who.sei)+" "+(p.who&&p.who.mei))}</td><td class="spell">${esc(p.code)}</td><td class="num">${fmt(p.savedAt)}</td>
+    <td class="num">${["1","2","3"].map(k=>{ const d=p.work&&p.work.L&&p.work.L[k]; return d?len(draftText(d))-3:0; }).join("　")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderFacts(){
+  $("main").innerHTML=`<div class="card"><h2>事実シート</h2>
+  <p class="meta">生徒の画面の「事実シート」に出て、AIの問いかけと点検にも使われます。生徒が書いてよい事実だけを入れてください。上映会のあとは「上映会の様子」に、来場者数や当日の反応などを書いてください（①②の「御報告」の材料になります）。</p>
+  ${FACT_KEYS.map(k=>`<div class="f"><label>${esc(k)}</label><textarea data-k="${esc(k)}">${esc(FACTS[k]||"")}</textarea></div>`).join("")}
+  <h2 style="margin-top:24px">便箋</h2>
+  <div class="f"><label>1行の字数</label><input type="number" id="pc" min="10" max="40" value="${+FACTS.paperChars||25}"></div>
+  <div class="f"><label>1枚の行数</label><input type="number" id="pl" min="6" max="30" value="${+FACTS.paperLines||12}"></div>
+  <div class="row" style="margin-top:16px"><button class="btn main" id="sv">保存する</button><span class="meta">${FACTS.updated?`${fmt(FACTS.updated)} に保存`:"まだ保存していません（生徒の画面には最初の値が出ています）"}</span></div></div>`;
+  $("sv").onclick=async()=>{
+    const f={}; document.querySelectorAll("textarea[data-k]").forEach(t=>f[t.dataset.k]=t.value.trim());
+    f.paperChars=Math.max(10,Math.min(40,+$("pc").value||25)); f.paperLines=Math.max(6,Math.min(30,+$("pl").value||12));
+    try{ const j=await api("th_setfacts",{facts:f}); FACTS=Object.assign({},FACTS_DEFAULT,j.facts); toast("保存しました"); renderFacts(); }catch(e){ toast(e.message); }
+  };
+}
+async function load(){
+  $("main").innerHTML='<p class="meta">読みこんでいます…</p>';
+  try{
+    const [a,b,c]=await Promise.all([api("th_list"),api("th_spells"),api("th_facts")]);
+    SUBS=a.items||[]; STU=b.items||[]; if(c.facts) FACTS=Object.assign({},FACTS_DEFAULT,c.facts);
+    $("tabs").hidden=false; $("reload").hidden=false; render();
+  }catch(e){ if(e.pass){ ss.set("bunko_tpass",""); gate(e.message); } else $("main").innerHTML=`<p class="err">${esc(e.message)}</p>`; }
+}
+function gate(msg){
+  $("main").innerHTML=`<div class="gate card"><h2>先生用の合言葉</h2><input type="password" id="tp" autocomplete="current-password"><p class="err">${esc(msg||"")}</p><button class="btn main" id="go">ひらく</button></div>`;
+  const go=()=>{ ss.set("bunko_tpass",$("tp").value.trim()); load(); };
+  $("go").onclick=go; $("tp").onkeydown=e=>{ if(e.key==="Enter") go(); };
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{ tab=b.dataset.t; render(); });
+$("reload").onclick=load;
+if(ss.get("bunko_tpass")) load(); else gate();
+</script>
+</body>
+</html>
